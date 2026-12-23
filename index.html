@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TICKETJAVA | 취소된 티켓을 다시 만나는 곳</title>
+  <meta name="description" content="티케팅에 실패했다면 TICKETJAVA에서 취소된 콘서트, 뮤지컬·연극, 스포츠, 페스티벌 티켓을 찾아보세요.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 바로가기</a>
+
+  <!-- ===== 머리말: 로고, 분류 메뉴, 검색, 회원 메뉴 ===== -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="#/" aria-label="TICKETJAVA 첫 화면">TICKET<span>JAVA</span></a>
+
+      <!-- 분류 메뉴는 script.js 의 CATEGORIES 로 채워집니다 -->
+      <nav class="main-nav" id="mainNav" aria-label="티켓 분류"></nav>
+
+      <form class="search" id="searchForm" role="search">
+        <label class="sr-only" for="searchInput">티켓 검색</label>
+        <input id="searchInput" type="search" placeholder="공연, 팀, 장소 검색" autocomplete="off" maxlength="40">
+        <button type="submit">검색</button>
+      </form>
+
+      <!-- 로그인 상태에 따라 바뀝니다 -->
+      <nav class="user-nav" id="userNav" aria-label="회원 메뉴"></nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ===== 첫 화면 ===== -->
+    <section class="view" data-view="home" hidden>
+      <div class="hero" id="hero" role="region" aria-label="분류별 취소표 소개 슬라이드">
+        <div class="slides">
+          <img class="slide is-active" src="img/slide-1-concert.jpg" width="1600" height="900" alt="조명이 쏟아지는 콘서트 무대와 손을 든 관객들">
+          <img class="slide" src="img/slide-2-musical.jpg" width="1600" height="900" alt="달이 뜬 무대를 바라보는 객석, 빈 좌석 하나에 불빛이 비치는 공연장">
+          <img class="slide" src="img/slide-3-sports.jpg" width="1600" height="900" alt="관중이 가득 찬 저녁의 축구 경기장">
+          <img class="slide" src="img/slide-4-festival.jpg" width="1600" height="900" alt="노을 진 강변에서 열리는 야외 음악 페스티벌">
+        </div>
+        <div class="wrap">
+          <div class="hero-ticket">
+            <div class="hero-main">
+              <h1>놓친 자리가<br>다시 열렸어요</h1>
+              <p>누군가 취소한 티켓을 정가보다 낮은 가격에 판매합니다.</p>
+              <a class="btn btn-primary" id="heroLink" href="#/products">취소표 보기</a>
+            </div>
+            <div class="hero-stub">
+              <p class="hero-category" id="heroCategory"></p>
+              <p class="hero-count" id="heroCount"></p>
+              <div class="hero-control">
+                <div class="dots" id="heroDots"></div>
+                <button class="pause" id="heroPause" type="button">멈춤</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="wrap block" aria-labelledby="soonTitle">
+        <div class="block-head">
+          <h2 id="soonTitle">날짜가 가장 가까운 취소표</h2>
+          <a href="#/products">전체 티켓 보기</a>
+        </div>
+        <ul class="card-grid" id="soonList"></ul>
+      </section>
+
+      <section class="grade-section" aria-labelledby="gradeTitle">
+        <div class="wrap block">
+          <h2 id="gradeTitle">많이 볼수록 더 쌓이는 포인트</h2>
+          <p class="lead" id="gradeLead"></p>
+          <ul class="grade-list" id="gradeList"></ul>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===== 상품 목록 · 검색 · 분류 필터 ===== -->
+    <section class="view wrap block" data-view="products" hidden>
+      <h1 id="listTitle">전체 티켓</h1>
+      <div class="filters" id="filters" role="group" aria-label="분류 필터"></div>
+      <p class="result-count" id="resultCount" aria-live="polite"></p>
+      <ul class="card-grid" id="productList"></ul>
+      <div class="empty" id="productEmpty" hidden>
+        <p>조건에 맞는 취소표가 없습니다. 다른 단어로 찾거나 전체 티켓을 확인해 보세요.</p>
+        <a class="btn btn-line" href="#/products">전체 티켓 보기</a>
+      </div>
+    </section>
+
+    <!-- ===== 상품 상세 ===== -->
+    <section class="view wrap block" data-view="product" id="productDetail" hidden></section>
+
+    <!-- ===== 장바구니 ===== -->
+    <section class="view wrap block" data-view="cart" hidden>
+      <h1>장바구니</h1>
+      <div id="cartArea"></div>
+    </section>
+
+    <!-- ===== 체험 결제 ===== -->
+    <section class="view wrap block" data-view="checkout" hidden>
+      <h1>체험 결제</h1>
+      <p class="notice">실제 결제는 이루어지지 않습니다. 돈이 빠져나가지 않고 주문 내역만 남습니다.</p>
+      <form class="two-col" id="checkoutForm" novalidate>
+        <div>
+          <fieldset>
+            <legend>예매자 정보</legend>
+            <div class="field">
+              <label for="receiver">이름</label>
+              <input id="receiver" name="receiver" type="text" autocomplete="name" maxlength="20">
+              <p class="error" id="receiverError"></p>
+            </div>
+            <div class="field">
+              <label for="phone">휴대폰 번호</label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="13">
+              <p class="error" id="phoneError"></p>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>티켓 받는 방법</legend>
+            <label class="choice"><input type="radio" name="delivery" value="모바일 티켓" checked> 모바일 티켓</label>
+            <label class="choice"><input type="radio" name="delivery" value="현장 수령"> 현장 수령</label>
+          </fieldset>
+          <fieldset>
+            <legend>결제 방법</legend>
+            <label class="choice"><input type="radio" name="payMethod" value="체험 카드" checked> 체험 카드</label>
+            <label class="choice"><input type="radio" name="payMethod" value="체험 계좌이체"> 체험 계좌이체</label>
+          </fieldset>
+          <fieldset>
+            <legend>포인트 사용</legend>
+            <div class="field">
+              <label for="usePoint">사용할 포인트 <span id="pointBalance"></span></label>
+              <div class="inline">
+                <input id="usePoint" name="usePoint" type="text" inputmode="numeric" value="0" autocomplete="off">
+                <button class="btn btn-line" id="useAllPoint" type="button">모두 사용</button>
+              </div>
+              <p class="error" id="usePointError"></p>
+            </div>
+          </fieldset>
+        </div>
+        <aside class="summary" aria-label="결제 금액">
+          <h2>주문 티켓</h2>
+          <ul class="summary-items" id="checkoutItems"></ul>
+          <dl class="amounts" id="checkoutAmounts" aria-live="polite"></dl>
+          <label class="choice"><input type="checkbox" id="agree"> 실제 결제가 아닌 체험 결제임을 확인했습니다.</label>
+          <p class="error" id="agreeError"></p>
+          <button class="btn btn-primary btn-wide" type="submit">체험 결제하기</button>
+        </aside>
+      </form>
+    </section>
+
+    <!-- ===== 주문 완료 · 주문 상세 ===== -->
+    <section class="view wrap block narrow" data-view="order" id="orderDetail" hidden></section>
+
+    <!-- ===== 로그인 ===== -->
+    <section class="view wrap block form-page" data-view="login" hidden>
+      <h1>로그인</h1>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">이메일</label>
+          <input id="loginEmail" type="email" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="loginPassword">비밀번호</label>
+          <input id="loginPassword" type="password" autocomplete="current-password">
+        </div>
+        <p class="error" id="loginError" role="alert"></p>
+        <button class="btn btn-primary btn-wide" type="submit">로그인</button>
+      </form>
+      <p class="form-foot">처음 오셨나요? <a id="toSignup" href="#/signup">회원가입하고 2,000P 받기</a></p>
+    </section>
+
+    <!-- ===== 회원가입 ===== -->
+    <section class="view wrap block form-page" data-view="signup" hidden>
+      <h1>회원가입</h1>
+      <p class="notice">체험용 쇼핑몰입니다. 다른 사이트에서 쓰는 비밀번호는 입력하지 마세요.</p>
+      <form id="signupForm" novalidate>
+        <div class="field">
+          <label for="joinName">이름</label>
+          <input id="joinName" type="text" autocomplete="name" maxlength="20">
+          <p class="error" id="joinNameError"></p>
+        </div>
+        <div class="field">
+          <label for="joinEmail">이메일</label>
+          <input id="joinEmail" type="email" autocomplete="username" maxlength="80">
+          <p class="error" id="joinEmailError"></p>
+        </div>
+        <div class="field">
+          <label for="joinPassword">비밀번호 <span>8자 이상</span></label>
+          <input id="joinPassword" type="password" autocomplete="new-password" maxlength="64">
+          <p class="error" id="joinPasswordError"></p>
+        </div>
+        <div class="field">
+          <label for="joinPassword2">비밀번호 확인</label>
+          <input id="joinPassword2" type="password" autocomplete="new-password" maxlength="64">
+          <p class="error" id="joinPassword2Error"></p>
+        </div>
+        <button class="btn btn-primary btn-wide" type="submit">회원가입</button>
+      </form>
+      <p class="form-foot">이미 회원인가요? <a id="toLogin" href="#/login">로그인</a></p>
+    </section>
+
+    <!-- ===== 마이페이지 ===== -->
+    <section class="view wrap block" data-view="mypage" hidden>
+      <h1>마이페이지</h1>
+      <div id="mypageArea"></div>
+    </section>
+
+    <!-- ===== 없는 주소 ===== -->
+    <section class="view wrap block" data-view="notfound" hidden>
+      <h1>찾는 화면이 없습니다</h1>
+      <p>주소가 바뀌었거나 볼 수 없는 내용입니다.</p>
+      <p><a class="btn btn-line" href="#/products">전체 티켓 보기</a></p>
+    </section>
+  </main>
+
+  <!-- ===== 꼬리말 ===== -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="logo">TICKET<span>JAVA</span></p>
+      <p>AI 활용 교육에서 만든 체험용 쇼핑몰입니다. 공연, 팀, 장소는 모두 지어낸 예시이며 실제 판매와 결제는 하지 않습니다.</p>
+      <p>회원 정보와 주문 내역은 지금 사용 중인 브라우저에만 저장됩니다.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p class="wrap block">TICKETJAVA를 이용하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+  <script src="script.js"></script>
+</body>
+</html>
